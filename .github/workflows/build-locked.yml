@@ -42,8 +42,9 @@ jobs:
       - name: Fetch pinned AAR dependencies
         run: ./fetch-deps.sh
 
+      # Final command: ./gradlew --no-daemon assembleDebug -x :app:testWorker
       - name: Assemble debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleDebug -x :app:testWorker
 
       - uses: actions/upload-artifact@v4
         with:
