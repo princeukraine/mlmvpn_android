@@ -24,6 +24,7 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.TimeUnit
+import com.mlmvpn.scanner.BuildConfig
 import com.mlmvpn.scanner.R
 import com.mlmvpn.scanner.store.StoreArtifact
 import com.mlmvpn.scanner.store.StoreNet
@@ -163,6 +164,11 @@ object UpdateChecker {
      */
     suspend fun checkForUpdate(context: Context, force: Boolean = false) {
         val now = System.currentTimeMillis()
+        if (BuildConfig.DEBUG) {
+            updateAvailableFlow.value = null
+            _state.value = State.UpToDate(now)
+            return
+        }
         if (!force && now - lastCheckAttempt < MIN_CHECK_INTERVAL_MS) return
         lastCheckAttempt = now
         if (force) _state.value = State.Checking
