@@ -77,6 +77,7 @@ private class UidProcessFinder(private val context: Context) : libv2ray.ProcessF
  */
 internal class LocalXrayCore(private val fd: Int, private val onLog: ((String) -> Unit)? = null) {
     private var controller: libv2ray.CoreController? = null
+    private var statsCompat: StatsCompat? = null
 
     /** Copy geosite.dat / geoip.dat from assets into filesDir if missing (xray reads them from there). */
     private fun ensureGeoData(context: Context) {
@@ -106,26 +107,35 @@ internal class LocalXrayCore(private val fd: Int, private val onLog: ((String) -
         val c = XrayCore.newController(context, onLog)
         c.startLoop(config, fd)
         controller = c
+        statsCompat = StatsCompat { c.queryAllOutboundTrafficStats() }
         true
     } catch (e: Throwable) {
         com.mlmvpn.scanner.engines.gst.GstLog.e("VlessXrayInjector", "failed to start xray core: ${e.message}")
         Log.e("VlessXrayInjector", "Failed to start Xray core", e)
         try { controller?.stopLoop() } catch (_: Throwable) {}
+        statsCompat = null
         controller = null
         false
     }
 
     fun stop() {
+        statsCompat = null
         try { controller?.stopLoop() } catch (e: Throwable) {
             Log.e("VlessXrayInjector", "Error stopping Xray core", e)
         }
         controller = null
     }
 
-    /** Down plus up through [tag] since the last read (the core resets its counters on a read). */
+    fun beginTrafficStatsCycle() {
+        val stats = statsCompat ?: return
+        runCatching { stats.beginSamplingCycle() }
+            .onFailure { Log.w("VlessXrayInjector", "Failed to sample Xray traffic counters", it) }
+    }
+
+    /** Down plus up through [tag] from the current sampling cycle. */
     fun traffic(tag: String): Long {
-        val c = controller ?: return 0L
-        return runCatching { c.queryStats(tag, "downlink") + c.queryStats(tag, "uplink") }.getOrDefault(0L)
+        val stats = statsCompat ?: return 0L
+        return stats.queryStats(tag, "downlink") + stats.queryStats(tag, "uplink")
     }
 }
 

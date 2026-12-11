@@ -238,6 +238,7 @@ open class XrayCoreHostService : Service() {
             MSG_STATS -> {
                 val tags = data.getStringArray(KEY_TAGS) ?: emptyArray()
                 val core = cores[id]?.core
+                core?.beginTrafficStatsCycle()
                 reply(replyTo, Bundle().apply { putLongArray(KEY_BYTES, LongArray(tags.size) { core?.traffic(tags[it]) ?: 0L }) })
             }
             else -> reply(replyTo, Bundle())
