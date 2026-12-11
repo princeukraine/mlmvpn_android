@@ -20,7 +20,7 @@ android {
         minSdk 24
         targetSdk 34
         versionCode 82
-        versionName "1.2.49"
+        versionName "1.2.49-l"
         // When this APK was built, in minutes since 2026-01-01: the crash collector counts a build
         // as newer by it, so a new APK with the same versionCode still reopens a closed issue it
         // hits (crash/CrashClient.appVersion).
