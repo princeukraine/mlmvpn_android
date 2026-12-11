@@ -31,6 +31,14 @@ jobs:
       - name: Ensure Gradle wrapper is executable
         run: chmod +x ./gradlew
 
+      - name: Use runner Java configuration
+        run: |
+          sed -i \
+            -e '/^org.gradle.java.home=/d' \
+            -e '/^org.gradle.java.installations.paths=/d' \
+            -e 's/ -Djdk.net.unixdomain.tmpdir=[^ ]*//' \
+            gradle.properties
+
       - name: Assemble debug APK
         run: ./gradlew --no-daemon assembleDebug
 
