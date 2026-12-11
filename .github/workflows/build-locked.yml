@@ -39,6 +39,9 @@ jobs:
             -e 's/ -Djdk.net.unixdomain.tmpdir=[^ ]*//' \
             gradle.properties
 
+      - name: Fetch pinned AAR dependencies
+        run: ./fetch-deps.sh
+
       - name: Assemble debug APK
         run: ./gradlew --no-daemon assembleDebug
 
